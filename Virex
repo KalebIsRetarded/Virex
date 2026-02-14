@@ -1,0 +1,142 @@
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title> Movies</title>
+<style>
+  body {
+    margin: 0;
+    background: #0f0f0f;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+  }
+
+  h1 {
+    text-align: center;
+    padding: 20px;
+  }
+
+  .movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .movie-card {
+    background: #1c1c1c;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .movie-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px gold;
+  }
+
+  .movie-card img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+  }
+
+  .movie-card h3 {
+    font-size: 14px;
+    padding: 10px;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    z-index: -1;
+    animation: stars 50s linear infinite;
+  }
+
+  @keyframes stars {
+    0% {background-position: 0 0;}
+    100% {background-position: 10000px 10000px;}
+  }
+</style>
+</head>
+<body>
+<h1>Games</h1>
+
+<div class="movie-grid" id="movieGrid"></div>
+
+<script>
+// FULL MOVIE LIST WITH POSTER PLACEHOLDERS TO FILL
+const movies = [
+  { name: "Five Nights at Freddy's", link: "#", poster: "https://m.media-amazon.com/images/I/81vYd-U1aeL._AC_UF894,1000_QL80_.jpg"},
+  { name: "Five Nights at Freddy's 2", link: "#", poster: "https://howlongtobeat.com/games/22612_Five_Nights_at_Freddys_2.jpg"},
+  { name: "Five Nights at Freddy's 3", link: "#", poster: "https://m.media-amazon.com/images/M/MV5BZmJhNzVlYTctYmJkYy00YzRlLWE1MjQtYzU4ZDExY2Q3NjBjXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg"},
+  { name: "Five Nights at Freddy's 4", link: "#", poster: "https://m.media-amazon.com/images/M/MV5BZjdhNTE4NzQtMzE3Zi00Y2VjLWJmZmItMTM5YmFjMzJhMzY4XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg"},
+  { name: "Hollow Knight", link: "#", poster: "https://upload.wikimedia.org/wikipedia/en/d/de/Hollow_Knight_2026_cover_art.jpg"},
+  { name: "Hotline Miami", link: "#", poster: "https://upload.wikimedia.org/wikipedia/en/f/f4/Hotline_Miami_cover.png"},
+  { name: "Kindergarten", link: "#", poster: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/589590/header.jpg?t=1713346624"},
+  { name: "Kindergarten 2", link: "#", poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFwBzaDeUyDlnAk_Xq7qbnwWorjKrvjs-QALaNAdRAdB23FXwd9wZZkbtHQoR4eGg0jfwC&s=10"},
+  { name: "Kindergarten 3", link: "#", poster: "https://images.gog.com/d15c983bbcfb00e3a0b01721f0bfa940861fe270ccf64fad38598d63c50d7c87_glx_vertical_cover.webp?namespace=gamesdb"},
+  { name: "Resident Evil 2", link: "#", poster: "https://upload.wikimedia.org/wikipedia/en/4/40/NTSC_Resident_Evil_2_Cover.png"},
+  { name: "Resident Evil 3", link: "#", poster: "https://upload.wikimedia.org/wikipedia/en/a/a5/Resident_Evil_3_Cover.jpg"},
+  { name: "Retro Bowl", link: "#", poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0gbeEDgMCkUABqOuTD59f_-nnamoBfxmaNcTrcXy1DZSPsQMRYqhLf3lVt6iMPyweKPQm&s=10"},
+  { name: "Smash Karts", link: "#", poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4CSkYGqKz1TcPzd-VHfg75djXz7yWLzLhj3myMPmN3hMS5dRbRnQDyOoxuhH9K9LAIC95&s=10"},
+  { name: "Solar Smash", link: "#", poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT69LUElC6pHpquApdGT63_arwbeCDlNo8I96bu9p8sh-n3cKVcZBRzqn8M8LCrY4OGwUbnpA&s=10"},
+  { name: "Undertale", link: "#", poster: "https://s3.amazonaws.com/gameopedia_covers/covers/504052/afa774e7566c0e592f9a3d958a70d73e.png"},
+  { name: "BloodMoney!", link: "#", poster: "https://preview.redd.it/i-feel-like-we-need-a-theory-on-bloodmoney-v0-vhvju84phiif1.png?width=640&crop=smart&auto=webp&s=125962457ea27d98263e8c6607dd64d6d536a20f"},
+  { name: "Amanda The Adventurer", link: "#", poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqWQktBiCQD4w7eiId7eYNn8W1cQ7hiisco4ojyTgnie4H8HbEQj2Ji4yJS9vWisnFXZWH&s=10"},
+  { name: "Celeste", link: "#", poster: "https://upload.wikimedia.org/wikipedia/commons/0/0f/Celeste_box_art_full.png"},
+  { name: "Bad Parenting", link: "#", poster: "https://e.snmc.io/lk/f/x/488c6c8adea14213e146e63eb06b34a3/12700649"},
+  { name: "Bendy and the ink machine", link: "#", poster: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Bendy_and_the_Ink_Machine_logo.svg/500px-Bendy_and_the_Ink_Machine_logo.svg.png"},
+  { name: "Call Of Duty 4", link: "#", poster: "https://upload.wikimedia.org/wikipedia/en/5/5f/Call_of_Duty_4_Modern_Warfare.jpg"},
+  { name: "Cuphead", link: "#", poster: "https://upload.wikimedia.org/wikipedia/en/e/eb/Cuphead_%28artwork%29.png"},
+  { name: "Thats Not My Neighbor", link: "#", poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8MpzI9C7WSiHbZnPe95zWCgJEyKNrcMcFc2j77nJyel9XN_bV0G-SAT04a5ycP1VuSIk3vA&s=10"},
+  { name: "Fears To Fathom: Home Alone", link: "#", poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5g83eAIiMzCdijQaA5pd_aqcwwrNR20BRUCJ-2xpYHeQCaUVjHkrrsus9NryKP1bt-UYXWg&s=10"},
+  { name: "Mortal Kombat 4", link: "#", poster: "https://upload.wikimedia.org/wikipedia/en/c/c2/Mortal_Kombat_4_cover.jpg"},
+  { name: "Street Fighter III", link: "#", poster: "https://upload.wikimedia.org/wikipedia/en/d/d3/Street_Fighter_III_flyer.png"},
+  { name: "A Difficult Game About Climbing", link: "#", poster: "https://upload.wikimedia.org/wikipedia/en/1/1e/A_Difficult_Game_About_Climbing_Coverart.png"},
+  { name: "UltraKill", link: "#", poster: "https://upload.wikimedia.org/wikipedia/en/4/48/Ultrakill_cover.png"},
+  { name: "Tiny Fishing", link: "#", poster: "https://imgs.crazygames.com/games/tiny-fishing/cover_1x1-1707829871792.png?format=auto&quality=100&metadata=none&width=1200"},
+  { name: "Cooking Mama", link: "#", poster: "https://upload.wikimedia.org/wikipedia/en/8/87/Cooking_Mama.JPG"},
+  { name: "Cooking Mama 2", link: "#", poster: "https://upload.wikimedia.org/wikipedia/en/f/f8/CookingMama2.PNG"},
+  { name: "Cooking Mama 3", link: "#", poster: "https://upload.wikimedia.org/wikipedia/en/e/ed/Cooking_Mama_3_Shop_%26_Chop_Cover.jpg"},
+  { name: "Minecraft 1.12", link: "#", poster: "https://store-images.s-microsoft.com/image/apps.58378.13850085746326678.826cc014-d610-46af-bdb3-c5c96be4d22c.64287a91-c69e-4723-bb61-03fecd348c2a?q=90&w=480&h=270"},
+  { name: "Sonic.exe", link: "#", poster: "https://i.ytimg.com/vi/DItZQEqr9KU/maxresdefault.jpg"},
+  { name: "R.E.P.O", link: "#", poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnvWOp0KM2jyDissZhdP3bcLLYn1qVt6ewnJ0mZPbdvRvEOrsq580pBh7Ma8i5zcK0MHX3&s=10"},
+  { name: "Midnight Shift", link: "#", poster: "https://images.steamusercontent.com/ugc/2138706377307627497/ADC3A20F1FB4E7E61A5270E892FCDA83C621D4F9/?imw=1024&&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false"},
+  { name: "Balatro", link: "#", poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjL3XpI3kCS3gjTy5R3R0Ur3PnNX0YFKWYABcPGmy1kn_LVB1chVIOseg8L0QjpjmnFHre&s=10"},
+
+  ];
+
+// Fallback placeholder (optional)
+const placeholder = title => `https://via.placeholder.com/300x450?text=${encodeURIComponent(title)}`;
+
+// Render
+const grid = document.getElementById("movieGrid");
+
+movies.forEach(movie => {
+  const card = document.createElement("div");
+  card.className = "movie-card";
+
+  const imgSrc = movie.poster && movie.poster !== "YOUR_POSTER_URL_HERE"
+    ? movie.poster
+    : placeholder(movie.name);
+
+  card.innerHTML = `
+    <img src="${imgSrc}" alt="${movie.name}">
+    <h3>${movie.name}</h3>
+  `;
+
+  card.onclick = () => window.open(movie.link, "_blank");
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>
